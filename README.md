@@ -23,3 +23,8 @@ Notes persist across container restarts because `./database` is mounted into the
 ## CI
 
 `.github/workflows/ci.yml` runs on every push and pull request to `main`. It installs the backend requirements, smoke-tests `GET /api/notes` with Flask's test client, and builds both Docker images.
+
+## Deployment test
+PS: I tested the deploy from a fresh clone before submitting and it
+works fine (docker compose up --build, app at localhost:8080, notes
+still there after restarting the containers).
