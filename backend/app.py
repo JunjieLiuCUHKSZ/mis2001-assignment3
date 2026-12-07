@@ -4,7 +4,7 @@ import os
 import sqlite3
 from contextlib import contextmanager
 
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, Response, jsonify, request, send_from_directory
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATABASE_DIR = os.path.abspath(os.path.join(BASE_DIR, "..", "database"))
@@ -39,9 +39,20 @@ def init_db():
 init_db()
 
 
+@app.after_request
+def add_cors_headers(response: Response) -> Response:
+    response.headers["Access-Control-Allow-Origin"] = "*"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    return response
+
+
 @app.route("/")
 def serve_index():
-    return send_from_directory(FRONTEND_DIR, "index.html")
+    index_path = os.path.join(FRONTEND_DIR, "index.html")
+    if os.path.isfile(index_path):
+        return send_from_directory(FRONTEND_DIR, "index.html")
+    return jsonify({"status": "backend running", "api": "/api/notes"})
 
 
 @app.route("/api/notes", methods=["GET"])
